@@ -1,212 +1,1365 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Interactive Menu — Music + Animations</title>
+<title>Premium Multi-Subject Menu — Chapters → Topics → Paragraph</title>
 <style>
   :root{
-    --bg1: #eef8ff;
-    --accent: #0b6fb7;
-    --muted:#666;
-    --glass: rgba(255,255,255,0.85);
-    --main-btn:#0b6fb7;
-    --sub-btn:#00a89a;
-    --topic-btn:#ff8c2b;
-    --back-btn:#d81b60;
+    --bg:#0f1724;
+    --card:#0b1220;
+    --glass: rgba(255,255,255,0.04);
+    --accent1: linear-gradient(135deg,#ff7bac,#7c4dff);
+    --accent2: linear-gradient(135deg,#00d2ff,#3a7bd5);
+    --accent3: linear-gradient(135deg,#7bd389,#34e89e);
+    --text:#e6eef8;
+    --muted:#9fb0c8;
+    --radius:14px;
   }
-  *{box-sizing:border-box}
-  body{
-    margin:0; font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    background: linear-gradient(135deg,var(--bg1),#ffffff);
-    color:#222; padding:22px;
+  *{box-sizing:border-box; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  html,body{height:100%; margin:0; background: radial-gradient(1200px 600px at 10% 10%, rgba(124,77,255,0.06), transparent), radial-gradient(1000px 500px at 90% 90%, rgba(34,197,94,0.04), transparent), var(--bg); color:var(--text)}
+  .app{display:grid; grid-template-columns: 240px 260px 1fr; gap:18px; padding:22px; height:100vh; align-items:start;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:var(--radius); box-shadow: 0 8px 30px rgba(2,6,23,0.6); padding:14px; border:1px solid rgba(255,255,255,0.03);}
+  /* Subjects column */
+  .subjects{padding:12px; height:calc(100vh - 64px); overflow:auto;}
+  .subject-item{display:flex; align-items:center; gap:12px; padding:12px; margin-bottom:10px; border-radius:12px; cursor:pointer; transition:transform .18s ease, box-shadow .18s; user-select:none;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border:1px solid rgba(255,255,255,0.02);
   }
-  .wrap{max-width:1100px;margin:0 auto}
-  header{ text-align:center; margin-bottom:14px }
-  h1{margin:0;color:var(--accent)}
-  .small{color:var(--muted);font-size:13px}
-
-  .panel{background:linear-gradient(180deg,rgba(255,255,255,0.95),var(--glass));padding:18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.08)}
-  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-
-  button.btn{padding:10px 16px;border:none;border-radius:10px;cursor:pointer;font-weight:700;box-shadow:0 8px 18px rgba(12,12,12,0.06);transition:transform .22s ease,box-shadow .22s ease}
-  button.btn:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 28px rgba(12,12,12,0.12)}
-  .main-btn{background:var(--main-btn);color:#fff}
-  .sub-btn{background:var(--sub-btn);color:#fff}
-  .topic-btn{background:var(--topic-btn);color:#fff}
-  .back-btn{background:var(--back-btn);color:#fff}
-
-  /* menus */
-  .menu, .submenu, .subsubmenu{display:none;gap:10px;justify-content:center;align-items:center}
-  .menu.active, .submenu.active, .subsubmenu.active{display:flex}
-
-  /* slide animations */
-  .anim-enter{animation:slideIn .36s cubic-bezier(.2,.9,.2,1);} 
-  .anim-exit{animation:slideOut .28s cubic-bezier(.2,.9,.2,1);} 
-  @keyframes slideIn{from{opacity:0;transform:translateY(8px) scale(.995)} to{opacity:1;transform:none}} 
-  @keyframes slideOut{from{opacity:1;transform:none} to{opacity:0;transform:translateY(-8px) scale(.995)}}
-
-  /* content display */
-  #contentDisplay{display:none;text-align:left;white-space:pre-wrap;padding:14px;border-radius:10px;background:#fff;margin-top:16px;box-shadow:0 8px 20px rgba(0,0,0,0.06)}
-
-  /* modal editor */
-  .modal-back{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);z-index:60;padding:18px}
-  .modal-back.show{display:flex}
-  .modal{width:100%;max-width:980px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 20px 48px rgba(0,0,0,0.25)}
-  textarea#editor{width:100%;height:420px;border-radius:8px;border:1px solid #ddd;padding:12px;font-family:Menlo,monospace;resize:vertical}
-  .controls{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
-
-  /* music control */
-  .music-control{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;gap:8px;align-items:center}
-  .music-btn{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#fff, #f1f9ff);box-shadow:0 8px 20px rgba(0,0,0,0.12);border:1px solid rgba(0,0,0,0.04)}
-  .music-btn svg{width:22px;height:22px;color:var(--accent)}
-  .vol{width:140px;background:rgba(255,255,255,0.95);padding:8px;border-radius:12px;box-shadow:0 8px 20px rgba(0,0,0,0.08);display:flex;gap:8px;align-items:center}
-  input[type=range]{width:100%}
-
-  @media(max-width:640px){textarea#editor{height:300px} .vol{width:120px}}
+  .subject-item .dot{width:44px; height:44px; border-radius:10px; flex:0 0 44px; display:flex; align-items:center; justify-content:center; color:#08101a; font-weight:700}
+  .subject-item h4{margin:0; font-size:14px}
+  .subject-item p{margin:0; font-size:11px; color:var(--muted)}
+  .subject-item:hover{transform:translateY(-4px); box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+  /* Chapters */
+  .chapters{height:calc(100vh - 64px); overflow:auto; padding:12px;}
+  .chapter-item{padding:10px;border-radius:10px;margin-bottom:8px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;}
+  .chapter-item:hover{transform:translateX(6px); transition:transform .14s;}
+  /* Topics + editor area */
+  .right{display:flex; flex-direction:column; gap:12px; height:calc(100vh - 64px);}
+  .topics{display:flex; flex-wrap:wrap; gap:8px; padding:12px; background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent); border-radius:10px; min-height:70px; max-height:220px; overflow:auto;}
+  .topic-chip{padding:8px 12px; border-radius:999px; background:var(--glass); cursor:pointer; border:1px solid rgba(255,255,255,0.02); transition:transform .12s;}
+  .topic-chip:hover{transform:translateY(-6px); box-shadow:0 8px 18px rgba(0,0,0,0.5);}
+  .editor{flex:1; display:flex; flex-direction:column; gap:10px; padding:12px; overflow:auto;}
+  textarea{width:100%; min-height:280px; max-height:60vh; resize:vertical; padding:14px; border-radius:10px; border:1px solid rgba(255,255,255,0.04); background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.006)); color:var(--text); font-size:14px; line-height:1.5}
+  .controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap;}
+  button{background:linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); color:var(--text); border:1px solid rgba(255,255,255,0.04); padding:8px 12px; border-radius:10px; cursor:pointer}
+  .small{padding:6px 8px; font-size:13px}
+  .topbar{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;}
+  .label{font-size:13px; color:var(--muted)}
+  .theme-swatch{width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+  .logo{display:flex; align-items:center; gap:10px; font-weight:600; color:var(--text)}
+  .hint{font-size:12px;color:var(--muted)}
+  /* premium ribbon */
+  .ribbon{position:relative;margin-bottom:12px;}
+  .ribbon:after{content:"Premium"; position:absolute; right:10px; top:-10px; padding:6px 12px; background:linear-gradient(90deg,#ff7bac,#7c4dff); color:white; border-radius:999px; box-shadow:0 8px 20px rgba(124,77,255,0.18)}
+  /* responsive */
+  @media (max-width:920px){.app{grid-template-columns:1fr; padding:12px} .subjects{display:flex; overflow:auto; gap:10px} .chapters{order:3} .right{order:2}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>TARA COMMERCE CLASES +2</h1>
-    <div class="small">ACCOUNTS, BST, ECO, ENG, MATH, PHY EDU + placeholders. Click through menus, edit & save paragraphs (stored locally).</div>
-  </header>
+<div class="app">
 
-  <main class="panel">
-    <div id="mainMenu" class="menu active row"></div>
-    <div id="submenu" class="submenu row"></div>
-    <div id="subsubmenu" class="subsubmenu row"></div>
-    <div id="contentDisplay"></div>
-  </main>
-</div>
 
-<!---------------------------- Editor Modal ---------------------------->
-<div id="modal" class="modal-back" role="dialog" aria-hidden="true">
-  <div class="modal" role="document">
-    <h3 id="modalTitle">Edit Topic</h3>
-    <div class="small" id="modalMeta">Subject → Chapter → Topic</div>
-    <textarea id="editor" placeholder="Paste your 100-line paragraph here..."></textarea>
-    <div class="controls">
-      <button id="previewBtn" class="btn" style="background:#6c63ff;color:#fff">Preview</button>
-       <button id="saveBtn" class="btn" style="background:#08921b;color:#fff">Save</button>
-      <button id="closeBtn" class="btn back-btn">Close</button>
+  <!-- SUBJECTS -->
+  <div class="card subjects">
+    <div class="logo"><div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#00d2ff,#3a7bd5);display:flex;align-items:center;justify-content:center;font-weight:800">TCC</div>
+      <div>
+        <div style="font-size:16px">TARA COMMERCE CLASSES+2</div>
+        <div class="hint">CBSE.ISC.JAC.NIOS.BCOM.BBA</div>
+      </div>
+    </div>
+    <div style="height:12px;"></div>
+    <div id="subjectsList"></div>
+  </div>
+
+
+  <!-- CHAPTERS -->
+  <div class="card chapters">
+    <div class="topbar">
+      <div>
+        <div style="font-weight:700" id="currentSubjectTitle">Select Subject</div>
+        <div class="label" id="currentSubjectDesc">10 chapters per subject</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="label">Menu Anim</div>
+        <div id="animToggle" class="theme-swatch" title="Toggle animation" style="background:linear-gradient(135deg,#ff7bac,#7c4dff)"></div>
+      </div>
+    </div>
+    <div id="chaptersList"></div>
+  </div>
+
+
+
+  <!-- TOPICS + EDITOR -->
+  <div class="card right">
+    <div class="ribbon">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div id="currentChapterTitle" style="font-weight:700">Select Chapter</div>
+          <div class="label" id="currentChapterDesc">10 topics per chapter</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="label">Background Music</div>
+          <button id="bgPlay" class="small">Play</button>
+          <button id="bgStop" class="small">Pause</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="topics card" id="topicsContainer"></div>
+
+    <div class="editor card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div id="currentTopicTitle" style="font-weight:700">Select Topic</div>
+          <div class="label" id="currentTopicDesc">Editable paragraph (paste up to 100 lines)</div>
+        </div>
+        <div class="controls">
+          <button id="fillSample" class="small">Fill sample 100 lines</button>
+          <button id="saveBtn" class="small">Save</button>
+          <button id="clearBtn" class="small">Clear</button>
+          <div style="width:10px"></div>
+          <div class="label" id="statusLabel"></div>
+        </div>
+      </div>
+
+      <textarea id="editorArea" placeholder="Select a topic to edit its paragraph..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div class="hint">Tip: paste your 100-line paragraph here. Keystroke sound enabled.</div>
+        <div class="label">Auto save: <span id="autosaveState">ON</span></div>
+      </div>
     </div>
   </div>
 </div>
 
-<!-- Sounds -->
-<audio id="clickSound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" preload="auto"></audio>
-<!-- Background music: soft looped tune (royalty-free). It will not force autoplay; user can toggle play. -->
-<audio id="bgMusic" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_3f1b3d6a58.mp3?filename=relaxing-ambient-11001.mp3" loop preload="auto"></audio>
+<script>
 
-<!-- Music control UI -->
-<div class="music-control" aria-hidden="false">
-  <div class="music-btn" id="musicToggle" title="Play / Pause music"> 
-    <!-- play icon -->
-    <svg id="musicIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4v16l12-8L6 4z" fill="currentColor"/></svg>
+
+/* ---------- Data generation ---------- */
+const SUBJECTS = [
+  "Accounts","BST","Economics","English","Physical Education","Entrepreneurship","Computer","Mathematics","Biology","History"
+];
+const CHAPTERS_PER = 10;
+const TOPICS_PER = 10;
+
+function makeId(...parts){ return parts.join("::"); }
+
+/* ---------- DOM refs ---------- */
+const subjectsList = document.getElementById('subjectsList');
+const chaptersList = document.getElementById('chaptersList');
+const topicsContainer = document.getElementById('topicsContainer');
+const currentSubjectTitle = document.getElementById('currentSubjectTitle');
+const currentSubjectDesc = document.getElementById('currentSubjectDesc');
+const currentChapterTitle = document.getElementById('currentChapterTitle');
+const currentChapterDesc = document.getElementById('currentChapterDesc');
+const currentTopicTitle = document.getElementById('currentTopicTitle');
+const currentTopicDesc = document.getElementById('currentTopicDesc');
+const editorArea = document.getElementById('editorArea');
+const saveBtn = document.getElementById('saveBtn');
+const clearBtn = document.getElementById('clearBtn');
+const fillSampleBtn = document.getElementById('fillSample');
+const statusLabel = document.getElementById('statusLabel');
+const bgPlay = document.getElementById('bgPlay');
+const bgStop = document.getElementById('bgStop');
+const autosaveState = document.getElementById('autosaveState');
+const animToggle = document.getElementById('animToggle');
+
+/* ---------- THEME ACCENTS ---------- */
+const ACCENTS = [
+  'linear-gradient(135deg,#ff7bac,#7c4dff)',
+  'linear-gradient(135deg,#00d2ff,#3a7bd5)',
+  'linear-gradient(135deg,#7bd389,#34e89e)'
+];
+
+/* ---------- Audio via WebAudio ---------- */
+let audioCtx = null;
+let keySoundGain = null;
+let bgGain = null;
+let bgOsc1, bgOsc2;
+let clickOsc;
+
+/* init audio context on first interaction */
+function ensureAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  keySoundGain = audioCtx.createGain(); keySoundGain.gain.value = 0.0015; keySoundGain.connect(audioCtx.destination);
+  bgGain = audioCtx.createGain(); bgGain.gain.value = 0.0008; bgGain.connect(audioCtx.destination);
+}
+
+/* play keystroke sound (short) */
+function playKeySound(){
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = 'sine';
+  o.frequency.value = 1200 + Math.random()*200;
+  g.gain.value = 0.002;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.08);
+  o.stop(audioCtx.currentTime + 0.09);
+}
+
+/* click sound for menu */
+function playClickSound(){
+  ensureAudio();
+  const o = audioCtx.createOscillator();
+  o.type = 'triangle';
+  o.frequency.value = 800;
+  const g = audioCtx.createGain();
+  g.gain.value = 0.0025;
+  o.connect(g); g.connect(audioCtx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.09);
+  o.stop(audioCtx.currentTime + 0.1);
+}
+
+/* background ambient */
+let bgRunning = false;
+function startBackground(){
+  ensureAudio();
+  if(bgRunning) return;
+  bgOsc1 = audioCtx.createOscillator();
+  bgOsc2 = audioCtx.createOscillator();
+  bgOsc1.type = 'sine'; bgOsc2.type='sine';
+  bgOsc1.frequency.value = 110;
+  bgOsc2.frequency.value = 220;
+  const bgMix = audioCtx.createGain(); bgMix.gain.value = 0.6;
+  bgOsc1.connect(bgMix); bgOsc2.connect(bgMix);
+  const filter = audioCtx.createBiquadFilter(); filter.type='lowpass'; filter.frequency.value = 800;
+  bgMix.connect(filter); filter.connect(bgGain);
+  bgOsc1.start(); bgOsc2.start();
+  bgRunning = true;
+  bgPlay.textContent = 'Playing';
+}
+
+/* stop background */
+function stopBackground(){
+  if (!bgRunning) return;
+  try{ bgOsc1.stop(); bgOsc2.stop(); }catch(e){}
+  bgOsc1.disconnect(); bgOsc2.disconnect();
+  bgRunning = false;
+  bgPlay.textContent = 'Play';
+}
+
+/* ---------- Local storage helpers ---------- */
+function storageKey(subjectIndex, chapIndex, topicIndex){ return `edumenu:${subjectIndex}:${chapIndex}:${topicIndex}`; }
+function saveTopicContent(subjectIndex, chapIndex, topicIndex, text){
+  localStorage.setItem(storageKey(subjectIndex,chapIndex,topicIndex), text);
+  statusLabel.textContent = 'Saved ✓';
+  setTimeout(()=> statusLabel.textContent = '', 1200);
+}
+function loadTopicContent(subjectIndex, chapIndex, topicIndex){
+  return localStorage.getItem(storageKey(subjectIndex,chapIndex,topicIndex)) || '';
+}
+
+/* ---------- UI state ---------- */
+let state = {
+  subjectIndex: null,
+  chapIndex: null,
+  topicIndex: null,
+  autoSave: true,
+  animOn: true,
+};
+
+/* ---------- Render subjects ---------- */
+function renderSubjects(){
+  subjectsList.innerHTML = '';
+  SUBJECTS.forEach((s, i)=>{
+    const el = document.createElement('div');
+    el.className = 'subject-item';
+    el.dataset.i = i;
+    el.innerHTML = `<div class="dot" style="background:${ACCENTS[i % ACCENTS.length]}; color:white">${i+1}</div>
+      <div>
+        <h4>${s}</h4>
+        <p>10 chapters · 10 topics each</p>
+      </div>`;
+    el.addEventListener('click', ()=> {
+      playClickSound();
+      selectSubject(i);
+    });
+    subjectsList.appendChild(el);
+  });
+}
+
+/* ---------- Subject selection ---------- */
+function selectSubject(i){
+  state.subjectIndex = i;
+  state.chapIndex = null;
+  state.topicIndex = null;
+  currentSubjectTitle.textContent = SUBJECTS[i];
+  currentSubjectDesc.textContent = `Subject ${i+1} — ${SUBJECTS[i]}`;
+  currentChapterTitle.textContent = 'Select Chapter';
+  currentTopicTitle.textContent = 'Select Topic';
+  editorArea.value = '';
+  renderChapters(i);
+  topicsContainer.innerHTML = '';
+}
+
+/* ---------- Render chapters ---------- */
+function renderChapters(subjectIdx){
+  chaptersList.innerHTML = '';
+  for(let c=0;c<CHAPTERS_PER;c++){
+    const el = document.createElement('div');
+    el.className = 'chapter-item';
+    el.dataset.c = c;
+    el.innerHTML = `<div>
+        <div style="font-weight:700">Chapter ${c+1}</div>
+        <div class="label">10 topics</div>
+      </div>
+      <div class="hint">➤</div>`;
+    el.addEventListener('click', ()=> {
+      playClickSound();
+      selectChapter(subjectIdx, c);
+    });
+    chaptersList.appendChild(el);
+  }
+}
+
+/* ---------- Select chapter ---------- */
+function selectChapter(subjectIdx, chapIdx){
+  state.chapIndex = chapIdx;
+  state.topicIndex = null;
+  currentChapterTitle.textContent = `Chapter ${chapIdx+1}`;
+  currentChapterDesc.textContent = `Subject: ${SUBJECTS[subjectIdx]} · Chapter ${chapIdx+1}`;
+  currentTopicTitle.textContent = 'Select Topic';
+  editorArea.value = '';
+  renderTopics(subjectIdx, chapIdx);
+}
+
+/* ---------- Render topics ---------- */
+function renderTopics(subjectIdx, chapIdx){
+  topicsContainer.innerHTML = '';
+  for(let t=0;t<TOPICS_PER;t++){
+    const chip = document.createElement('div');
+    chip.className = 'topic-chip';
+    chip.textContent = `Topic ${t+1}`;
+    chip.dataset.t = t;
+    chip.addEventListener('click', ()=> {
+      playClickSound();
+      selectTopic(subjectIdx, chapIdx, t);
+    });
+    topicsContainer.appendChild(chip);
+  }
+}
+
+/* ---------- Select topic ---------- */
+function selectTopic(subjectIdx, chapIdx, topicIdx){
+  state.topicIndex = topicIdx;
+  currentTopicTitle.textContent = `Topic ${topicIdx+1}`;
+  currentTopicDesc.textContent = `Paste your 100-line paragraph here for ${SUBJECTS[subjectIdx]} → Ch ${chapIdx+1} → Topic ${topicIdx+1}`;
+  const existing = loadTopicContent(subjectIdx, chapIdx, topicIdx);
+  editorArea.value = existing;
+  editorArea.focus();
+}
+
+/* ---------- Save / Clear / Fill sample ---------- */
+saveBtn.addEventListener('click', ()=>{
+  if (state.subjectIndex==null || state.chapIndex==null || state.topicIndex==null) { statusLabel.textContent = 'Select a topic first'; setTimeout(()=>statusLabel.textContent='','900'); return; }
+  saveTopicContent(state.subjectIndex, state.chapIndex, state.topicIndex, editorArea.value);
+});
+clearBtn.addEventListener('click', ()=>{
+  if (!confirm('Clear the text for this topic?')) return;
+  editorArea.value = '';
+  if (state.subjectIndex!=null) saveTopicContent(state.subjectIndex, state.chapIndex, state.topicIndex, '');
+});
+fillSampleBtn.addEventListener('click', ()=>{
+  // generate 100-line sample
+  let lines = [];
+  for(let i=1;i<=100;i++){
+    lines.push(`Line ${i}. This is a sample placeholder sentence for ${SUBJECTS[state.subjectIndex] || 'Subject'} - Ch ${ (state.chapIndex!=null? state.chapIndex+1 : '?') } - Topic ${ (state.topicIndex!=null? state.topicIndex+1 : '?') }.`);
+  }
+  editorArea.value = lines.join('\\n');
+  statusLabel.textContent = 'Sample filled';
+  setTimeout(()=>statusLabel.textContent='','900');
+});
+
+/* ---------- Autosave ---------- */
+editorArea.addEventListener('input', (e)=>{
+  playKeySound();
+  if (state.autoSave && state.subjectIndex!=null && state.chapIndex!=null && state.topicIndex!=null){
+    // small debounce:
+    if (editorArea._saveTO) clearTimeout(editorArea._saveTO);
+    editorArea._saveTO = setTimeout(()=>{
+      saveTopicContent(state.subjectIndex, state.chapIndex, state.topicIndex, editorArea.value);
+    }, 700);
+  }
+});
+
+/* ---------- Background music controls ---------- */
+bgPlay.addEventListener('click', ()=>{
+  if (!audioCtx) { ensureAudio(); }
+  if (!bgRunning) {
+    // resume audio context (required by browsers on some first interactions)
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    startBackground();
+  } else {
+    // toggle pause/resume
+    stopBackground();
+  }
+});
+bgStop.addEventListener('click', ()=>{
+  stopBackground();
+});
+
+/* ---------- animation toggle ---------- */
+animToggle.addEventListener('click', ()=>{
+  state.animOn = !state.animOn;
+  if (state.animOn){
+    animToggle.style.filter = 'saturate(1)';
+    document.querySelectorAll('.subject-item').forEach((el,i)=>{
+      el.style.transition = 'transform .18s ease, box-shadow .18s';
+    });
+  } else {
+    animToggle.style.filter = 'grayscale(1) opacity(.7)';
+    document.querySelectorAll('.subject-item').forEach((el,i)=>{
+      el.style.transition = 'none';
+    });
+  }
+});
+
+/* ---------- initial render ---------- */
+renderSubjects();
+
+/* Try to auto-select first subject for nicer demo */
+selectSubject(0);
+
+/* ---------- keyboard shortcut: Ctrl+S to save ---------- */
+window.addEventListener('keydown', (e)=>{
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's'){
+    e.preventDefault();
+    if (state.subjectIndex!=null && state.chapIndex!=null && state.topicIndex!=null){
+      saveTopicContent(state.subjectIndex, state.chapIndex, state.topicIndex, editorArea.value);
+    }
+  }
+});
+
+/* ---------- On first click anywhere, resume audio context so keystrokes work reliably ---------- */
+document.addEventListener('pointerdown', function once(){
+  if (!audioCtx) ensureAudio();
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  document.removeEventListener('pointerdown', once);
+});
+
+/* ---------- Small polish: right-click to quick fill sample on topic chips ---------- */
+topicsContainer.addEventListener('contextmenu', (ev)=>{
+  const t = ev.target.closest('.topic-chip');
+  if (!t) return;
+  ev.preventDefault();
+  const ti = parseInt(t.dataset.t,10);
+  selectTopic(state.subjectIndex, state.chapIndex, ti);
+  fillSampleBtn.click();
+});
+
+/* ---------- Save UI autosave toggle via click (label clickable) ---------- */
+autosaveState.addEventListener('click', ()=>{
+  state.autoSave = !state.autoSave;
+  autosaveState.textContent = state.autoSave ? 'ON' : 'OFF';
+});
+autosaveState.style.cursor = 'pointer';
+autosaveState.title = "Click to toggle autosave";
+
+/* ---------- finish ---------- */
+console.log('TARA COMMERCE CLASSES +2 — select a subject, chapter, then topic. Tip: Click Play to start background ambient (if browser blocks autoplay).');
+</script>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3 Level Educational Menu</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle at top left, #2e026d, #000);
+    color: white;
+    overflow: hidden;
+  }
+  h2, h3, h4 {margin: 0;}
+  .container {
+    display: grid;
+    grid-template-columns: 250px 250px 250px 1fr;
+    height: 100vh;
+  }
+  .panel {
+    background: rgba(255,255,255,0.08);
+    border-right: 1px solid rgba(255,255,255,0.2);
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .item {
+    background: rgba(255,255,255,0.12);
+    margin: 6px 0;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .item:hover {
+    background: linear-gradient(90deg,#ff7bac,#7c4dff);
+    transform: translateX(5px);
+  }
+  .content {
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .paragraph {
+    white-space: pre-line;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  .title {
+    background: linear-gradient(90deg,#7c4dff,#00d2ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    font-size: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="panel" id="subjectsPanel">
+    <h3>📚 Subjects</h3>
+    <div id="subjects"></div>
   </div>
-  <div class="vol">
-    <input type="range" id="volRange" min="0" max="1" step="0.01" value="0.35">
+  <div class="panel" id="chaptersPanel">
+    <h3>📖 Chapters</h3>
+    <div id="chapters"></div>
+  </div>
+  <div class="panel" id="topicsPanel">
+    <h3>🧩 Topics</h3>
+    <div id="topics"></div>
+  </div>
+  <div class="content" id="contentPanel">
+    <h2 class="title">Select a Topic</h2>
+    <p class="paragraph" id="paragraph">Choose Subject → Chapter → Topic to display 50-line paragraph here.</p>
   </div>
 </div>
 
 <script>
-const MAIN_SUBJECTS = ["ACCOUNTS","BST","ECO","ENG","MATH","PHY EDU","SUB7","SUB8","SUB9","SUB10"];
-const mainMenuEl = document.getElementById('mainMenu');
-const subMenuEl = document.getElementById('submenu');
-const subSubMenuEl = document.getElementById('subsubmenu');
-const contentDisplay = document.getElementById('contentDisplay');
-const modalBack = document.getElementById('modal');
-const editor = document.getElementById('editor');
-const modalTitle = document.getElementById('modalTitle');
-const modalMeta = document.getElementById('modalMeta');
-const saveBtn = document.getElementById('saveBtn');
-const closeBtn = document.getElementById('closeBtn');
-const previewBtn = document.getElementById('previewBtn');
-const clickSound = document.getElementById('clickSound');
-const bgMusic = document.getElementById('bgMusic');
-const musicToggle = document.getElementById('musicToggle');
-const musicIcon = document.getElementById('musicIcon');
-const volRange = document.getElementById('volRange');
-let current = { main:null, sub:null, topic:null };
+// ===== DATA STRUCTURE =====
+const subjects = [
+  "Accounts","BST","Economics","English","Physical Education",
+  "Entrepreneurship","Computer","Mathematics","Biology","History"
+];
 
-function playClick(){ try{ clickSound.currentTime=0; clickSound.play().catch(()=>{}); }catch(e){} }
-
-function storageKey(main, sub, topic){ return `paragraph::${encodeURIComponent(main)}::${encodeURIComponent(sub)}::${encodeURIComponent(topic)}` }
-
-function buildMainMenus(){ MAIN_SUBJECTS.forEach((name, idx)=>{
-  const btn = document.createElement('button'); btn.className='btn main-btn'; btn.textContent=name;
-  btn.onclick = ()=>{ playClick(); openSubMenu(idx+1); };
-  mainMenuEl.appendChild(btn);
-}); }
-
-function addAnimEnter(el){ el.classList.remove('anim-exit'); void el.offsetWidth; el.classList.add('anim-enter'); setTimeout(()=>el.classList.remove('anim-enter'),400); }
-function addAnimExit(el){ el.classList.remove('anim-enter'); void el.offsetWidth; el.classList.add('anim-exit'); setTimeout(()=>el.classList.remove('anim-exit'),320); }
-
-function openSubMenu(m){ current.main=m; addAnimExit(mainMenuEl); setTimeout(()=>{ mainMenuEl.classList.remove('active'); subMenuEl.classList.add('active'); subMenuEl.innerHTML='';
-  const back = document.createElement('button'); back.className='btn back-btn'; back.textContent='🔙 Back to Main Menu'; back.onclick=()=>{ playClick(); returnToMain(); };
-  subMenuEl.appendChild(back); subMenuEl.appendChild(document.createElement('br'));
-  for(let s=1;s<=10;s++){ const sb=document.createElement('button'); sb.className='btn sub-btn'; sb.textContent=`Chapter ${m}.${s}`; sb.onclick=(()=>{ return ()=>{ playClick(); openSubSubMenu(m,s); }; })(); subMenuEl.appendChild(sb); }
-  addAnimEnter(subMenuEl);
-},250);
-}
-
-function returnToMain(){ playClick(); addAnimExit(subMenuEl); setTimeout(()=>{ subMenuEl.classList.remove('active'); mainMenuEl.classList.add('active'); addAnimEnter(mainMenuEl); },260); contentDisplay.style.display='none'; }
-
-function openSubSubMenu(m,s){ current.main=m; current.sub=s; addAnimExit(subMenuEl); setTimeout(()=>{ subMenuEl.classList.remove('active'); subSubMenuEl.classList.add('active'); subSubMenuEl.innerHTML='';
-  const back=document.createElement('button'); back.className='btn back-btn'; back.textContent=`🔙 Back to Submenu ${m}`; back.onclick=()=>{ playClick(); returnToSubmenu(); };
-  subSubMenuEl.appendChild(back); subSubMenuEl.appendChild(document.createElement('br'));
-  for(let t=1;t<=10;t++){ const tb=document.createElement('button'); tb.className='btn topic-btn'; tb.textContent=`Topic ${m}.${s}.${t}`; tb.onclick=(()=>()=>{ playClick(); openEditor(m,s,t); })(); subSubMenuEl.appendChild(tb); }
-  addAnimEnter(subSubMenuEl);
-},260);
-}
-
-function returnToSubmenu(){ playClick(); addAnimExit(subSubMenuEl); setTimeout(()=>{ subSubMenuEl.classList.remove('active'); subMenuEl.classList.add('active'); addAnimEnter(subMenuEl); },260); contentDisplay.style.display='none'; }
-
-function openEditor(m,s,t){ current.main=m; current.sub=s; current.topic=t;
-  const mainName = MAIN_SUBJECTS[m-1]||`Main${m}`; const subName=`Chapter ${m}.${s}`; const topicName=`Topic ${m}.${s}.${t}`;
-  modalTitle.textContent = `${mainName} → ${subName} → ${topicName}`; modalMeta.textContent = `${mainName} / ${subName} / ${topicName}`;
-  const key = storageKey(mainName, subName, topicName); const saved = localStorage.getItem(key); editor.value = saved || '';
-  modalBack.classList.add('show'); modalBack.setAttribute('aria-hidden','false'); setTimeout(()=>editor.focus(),160);
-}
-
-function closeModal(){ modalBack.classList.remove('show'); modalBack.setAttribute('aria-hidden','true'); }
-
-saveBtn.addEventListener('click', ()=>{ playClick(); if(current.main==null) return; const mainName=MAIN_SUBJECTS[current.main-1]||`Main${current.main}`; const subName=`Chapter ${current.main}.${current.sub}`; const topicName=`Topic ${current.main}.${current.sub}.${current.topic}`; const key=storageKey(mainName,subName,topicName); const text=editor.value||''; localStorage.setItem(key,text); showContent(mainName,subName,topicName,text); closeModal(); });
-closeBtn.addEventListener('click', ()=>{ playClick(); closeModal(); });
-previewBtn.addEventListener('click', ()=>{ playClick(); if(current.main==null) return; const mainName=MAIN_SUBJECTS[current.main-1]||`Main${current.main}`; const subName=`Chapter ${current.main}.${current.sub}`; const topicName=`Topic ${current.main}.${current.sub}.${current.topic}`; showContent(mainName,subName,topicName,editor.value||''); });
-
-function showContent(mainName,subName,topicName,text){ contentDisplay.style.display='block'; const safe = escapeHtml(text);
-  contentDisplay.innerHTML = `<h3 style="margin:0;color:var(--accent)">${escapeHtml(topicName)}</h3><div style="color:var(--muted);margin-bottom:10px">${escapeHtml(mainName)} → ${escapeHtml(subName)}</div><div style="white-space:pre-wrap;border-radius:8px;padding:12px;border:1px dashed #e6e6e6;background:#fbfbfb">${safe||'<i>No content — paste your paragraph and Save.</i>'}</div><div style="text-align:right;margin-top:12px"><button class="btn back-btn" id="backToTopics">🔙 Back to Topics</button></div>`;
-  const backBtn = document.getElementById('backToTopics'); if(backBtn) backBtn.onclick = ()=>{ playClick(); contentDisplay.style.display='none'; subSubMenuEl.classList.add('active'); addAnimEnter(subSubMenuEl); };
-  subSubMenuEl.classList.remove('active');
-}
-
-function escapeHtml(s){ if(!s) return ''; return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"); }
-
-modalBack.addEventListener('click',(e)=>{ if(e.target===modalBack){ playClick(); closeModal(); } });
-
-/* MUSIC controls */
-volRange.addEventListener('input', ()=>{ bgMusic.volume = parseFloat(volRange.value); });
-musicToggle.addEventListener('click', ()=>{
-  try{ if(bgMusic.paused){ bgMusic.volume = parseFloat(volRange.value||0.35); bgMusic.play().then(()=>{ musicIcon.innerHTML = '<path d="M6 4v16l12-8L6 4z" fill="currentColor"/>\n<path d="M18.5 6.5a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1 1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z" fill="currentColor" style="display:none"/>'; }).catch(()=>{ /* autoplay prevented */ alert('Autoplay blocked — tap Play on the music button again or interact with the page to enable sound.'); }); } else { bgMusic.pause(); }
-  }catch(e){}
-  playClick(); updateMusicIcon();
+// Generate demo data dynamically
+const data = {};
+subjects.forEach((sub, si)=>{
+  data[sub] = {};
+  for(let c=1;c<=10;c++){
+    const chName = "Chapter "+c;
+    data[sub][chName] = {};
+    for(let t=1;t<=10;t++){
+      const topic = "Topic "+t;
+      let para="";
+      for(let i=1;i<=50;i++){
+        para += `${i}. ${sub} → ${chName} → ${topic}: This is line number ${i} describing key concepts and details.\n`;
+      }
+      data[sub][chName][topic] = para;
+    }
+  }
 });
 
-function updateMusicIcon(){ if(bgMusic.paused){ musicIcon.innerHTML = '<path d="M6 4v16l12-8L6 4z" fill="currentColor"/>'; } else { musicIcon.innerHTML = '<path d="M5 4v16h3V4H5zm11 0v16h3V4h-3z" fill="currentColor"/>'; } }
+// ===== UI ELEMENTS =====
+const subjectsDiv = document.getElementById("subjects");
+const chaptersDiv = document.getElementById("chapters");
+const topicsDiv = document.getElementById("topics");
+const paragraph = document.getElementById("paragraph");
+const contentTitle = document.querySelector(".title");
 
-// set initial volume and icon
-bgMusic.volume = parseFloat(volRange.value || 0.35);
-updateMusicIcon();
+// ===== FUNCTIONS =====
+function loadSubjects(){
+  subjectsDiv.innerHTML = "";
+  subjects.forEach(s=>{
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = s;
+    div.onclick = ()=>loadChapters(s);
+    subjectsDiv.appendChild(div);
+  });
+}
 
-// build menus
-buildMainMenus();
+function loadChapters(subject){
+  chaptersDiv.innerHTML = "";
+  topicsDiv.innerHTML = "";
+  paragraph.textContent = "";
+  contentTitle.textContent = subject;
+  Object.keys(data[subject]).forEach(ch=>{
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = ch;
+    div.onclick = ()=>loadTopics(subject, ch);
+    chaptersDiv.appendChild(div);
+  });
+}
 
-// helpful: if user interacts with page once, allow bgMusic to play on toggle without alert.
-document.addEventListener('click', ()=>{ /* interaction to allow audio */ }, {once:true});
+function loadTopics(subject, chapter){
+  topicsDiv.innerHTML = "";
+  paragraph.textContent = "";
+  contentTitle.textContent = subject+" - "+chapter;
+  Object.keys(data[subject][chapter]).forEach(topic=>{
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = topic;
+    div.onclick = ()=>showParagraph(subject, chapter, topic);
+    topicsDiv.appendChild(div);
+  });
+}
 
+function showParagraph(subject, chapter, topic){
+  const text = data[subject][chapter][topic];
+  paragraph.textContent = text;
+  contentTitle.textContent = `${subject} → ${chapter} → ${topic}`;
+}
+
+// ===== INIT =====
+loadSubjects();
+
+</script>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3 Level Menu with Sound & Music</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle at top left, #2e026d, #000);
+    color: white;
+    overflow: hidden;
+  }
+  h2,h3{margin:0;}
+  .container {
+    display: grid;
+    grid-template-columns: 220px 220px 220px 1fr;
+    height: 100vh;
+  }
+  .panel {
+    background: rgba(255,255,255,0.08);
+    border-right: 1px solid rgba(255,255,255,0.2);
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .item {
+    background: rgba(255,255,255,0.12);
+    margin: 6px 0;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .item:hover {
+    background: linear-gradient(90deg,#ff7bac,#7c4dff);
+    transform: translateX(5px);
+  }
+  .content {
+    padding: 20px;
+    overflow-y: auto;
+  }
+  textarea {
+    width: 100%;
+    height: 70vh;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    padding: 12px;
+    resize: vertical;
+  }
+  .title {
+    background: linear-gradient(90deg,#7c4dff,#00d2ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    font-size: 24px;
+  }
+  .topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  button {
+    background:linear-gradient(90deg,#00d2ff,#3a7bd5);
+    border:none;
+    border-radius:8px;
+    color:white;
+    padding:6px 10px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  button:hover {opacity:0.8;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="panel" id="subjectsPanel">
+    <h3>📚 Subjects</h3>
+    <div id="subjects"></div>
+  </div>
+  <div class="panel" id="chaptersPanel">
+    <h3>📖 Chapters</h3>
+    <div id="chapters"></div>
+  </div>
+  <div class="panel" id="topicsPanel">
+    <h3>🧩 Topics</h3>
+    <div id="topics"></div>
+  </div>
+  <div class="content" id="contentPanel">
+    <div class="topbar">
+      <div class="title" id="titleText">Select a Topic</div>
+      <div>
+        <button id="playMusic">Play Music</button>
+        <button id="stopMusic">Stop</button>
+        <button id="saveText">Save</button>
+      </div>
+    </div>
+    <textarea id="paragraph" placeholder="Choose Subject → Chapter → Topic, or type/paste your 50-line paragraph here..."></textarea>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const subjects = [
+  "Accounts","BST","Economics","English","Physical Education",
+  "Entrepreneurship","Computer","Mathematics","Biology","History"
+];
+const data = {};
+subjects.forEach((sub)=>{
+  data[sub]={};
+  for(let c=1;c<=10;c++){
+    const ch="Chapter "+c;
+    data[sub][ch]={};
+    for(let t=1;t<=10;t++){
+      const tp="Topic "+t;
+      let para="";
+      for(let i=1;i<=50;i++){
+        para+=`${i}. ${sub} → ${ch} → ${tp}: Line ${i} sample paragraph content.\n`;
+      }
+      data[sub][ch][tp]=para;
+    }
+  }
+});
+
+// ===== DOM ELEMENTS =====
+const subDiv=document.getElementById("subjects");
+const chapDiv=document.getElementById("chapters");
+const topDiv=document.getElementById("topics");
+const paraArea=document.getElementById("paragraph");
+const title=document.getElementById("titleText");
+const playBtn=document.getElementById("playMusic");
+const stopBtn=document.getElementById("stopMusic");
+const saveBtn=document.getElementById("saveText");
+
+// ===== AUDIO CONTEXT =====
+let audioCtx=null, bgOsc1, bgOsc2, bgGain, keyGain;
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  bgGain=audioCtx.createGain(); bgGain.gain.value=0.002; bgGain.connect(audioCtx.destination);
+  keyGain=audioCtx.createGain(); keyGain.gain.value=0.005; keyGain.connect(audioCtx.destination);
+}
+function playKey(){
+  initAudio();
+  const o=audioCtx.createOscillator();
+  o.type="sine"; o.frequency.value=200+Math.random()*400;
+  o.connect(keyGain);
+  o.start();
+  o.stop(audioCtx.currentTime+0.1);
+}
+function playClick(){
+  initAudio();
+  const o=audioCtx.createOscillator();
+  o.type="triangle"; o.frequency.value=800;
+  o.connect(keyGain);
+  o.start();
+  o.stop(audioCtx.currentTime+0.1);
+}
+function startMusic(){
+  initAudio();
+  bgOsc1=audioCtx.createOscillator();
+  bgOsc2=audioCtx.createOscillator();
+  bgOsc1.type="sine"; bgOsc2.type="sine";
+  bgOsc1.frequency.value=110; bgOsc2.frequency.value=220;
+  bgOsc1.connect(bgGain); bgOsc2.connect(bgGain);
+  bgOsc1.start(); bgOsc2.start();
+}
+function stopMusic(){
+  try{bgOsc1.stop();bgOsc2.stop();}catch(e){}
+}
+
+// ===== MENU LOGIC =====
+function loadSubjects(){
+  subDiv.innerHTML="";
+  subjects.forEach(s=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=s;
+    d.onclick=()=>{playClick();loadChapters(s);};
+    subDiv.appendChild(d);
+  });
+}
+function loadChapters(subject){
+  chapDiv.innerHTML=""; topDiv.innerHTML="";
+  title.textContent=subject;
+  Object.keys(data[subject]).forEach(ch=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=ch;
+    d.onclick=()=>{playClick();loadTopics(subject,ch);};
+    chapDiv.appendChild(d);
+  });
+}
+function loadTopics(subject,chapter){
+  topDiv.innerHTML="";
+  title.textContent=subject+" - "+chapter;
+  Object.keys(data[subject][chapter]).forEach(tp=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=tp;
+    d.onclick=()=>{playClick();showParagraph(subject,chapter,tp);};
+    topDiv.appendChild(d);
+  });
+}
+function showParagraph(subject,chapter,topic){
+  title.textContent=`${subject} → ${chapter} → ${topic}`;
+  paraArea.value=data[subject][chapter][topic];
+}
+
+// ===== SAVE =====
+saveBtn.onclick=()=>{
+  localStorage.setItem("savedText",paraArea.value);
+  alert("Paragraph saved locally!");
+};
+
+// ===== EVENTS =====
+paraArea.addEventListener("keydown",()=>{playKey();});
+playBtn.onclick=()=>{startMusic();};
+stopBtn.onclick=()=>{stopMusic();};
+
+// ===== INIT =====
+loadSubjects();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colorful Study Menu</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(135deg, #2a004f, #000);
+    color: white;
+    overflow: hidden;
+  }
+  h3 {margin: 0; padding-bottom: 6px; text-align:center;}
+  .container {
+    display: grid;
+    grid-template-columns: 220px 220px 220px 1fr;
+    height: 100vh;
+  }
+  .panel {
+    background: rgba(255,255,255,0.08);
+    border-right: 1px solid rgba(255,255,255,0.2);
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .item {
+    background: rgba(255,255,255,0.15);
+    margin: 6px 0;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .item:hover {
+    background: linear-gradient(90deg,#ff7bac,#7c4dff);
+    transform: translateX(5px);
+  }
+  .returnBtn {
+    background: linear-gradient(90deg,#00ffcc,#0077ff);
+    border: none;
+    color: white;
+    font-weight: bold;
+    padding: 6px 10px;
+    width: 100%;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .returnBtn:hover {opacity: 0.8;}
+  .content {
+    padding: 20px;
+    overflow-y: auto;
+  }
+  textarea {
+    width: 100%;
+    height: 70vh;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    padding: 12px;
+    resize: vertical;
+  }
+  .title {
+    background: linear-gradient(90deg,#7c4dff,#00d2ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    font-size: 24px;
+  }
+  .topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  button {
+    background:linear-gradient(90deg,#00d2ff,#3a7bd5);
+    border:none;
+    border-radius:8px;
+    color:white;
+    padding:6px 10px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  button:hover {opacity:0.8;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="panel" id="subjectsPanel">
+    <h3>📚 Subjects</h3>
+    <div id="subjects"></div>
+  </div>
+  <div class="panel" id="chaptersPanel">
+    <h3>📖 Chapters</h3>
+    <button class="returnBtn" onclick="returnToSubjects()">🔙 Return</button>
+    <div id="chapters"></div>
+  </div>
+  <div class="panel" id="topicsPanel">
+    <h3>🧩 Topics</h3>
+    <button class="returnBtn" onclick="returnToChapters()">🔙 Return</button>
+    <div id="topics"></div>
+  </div>
+  <div class="content" id="contentPanel">
+    <div class="topbar">
+      <div class="title" id="titleText">Select a Topic</div>
+      <div>
+        <button id="playMusic">Play Music</button>
+        <button id="stopMusic">Stop</button>
+        <button id="saveText">Save</button>
+        <button id="returnTopics">🔙 Return</button>
+      </div>
+    </div>
+    <textarea id="paragraph" placeholder="Choose Subject → Chapter → Topic, or paste your 50-line paragraph here..."></textarea>
+  </div>
+</div>
+
+<script>
+// ===== DATA CREATION =====
+const subjects = [
+  "Accounts","BST","Economics","English","Physical Education",
+  "Entrepreneurship","Computer","Mathematics","Biology","History"
+];
+const data = {};
+subjects.forEach(sub=>{
+  data[sub]={};
+  for(let c=1;c<=10;c++){
+    const ch="Chapter "+c;
+    data[sub][ch]={};
+    for(let t=1;t<=10;t++){
+      const tp="Topic "+t;
+      let para="";
+      for(let i=1;i<=50;i++){
+        para+=`${i}. ${sub} → ${ch} → ${tp}: Example line ${i}.\n`;
+      }
+      data[sub][ch][tp]=para;
+    }
+  }
+});
+
+// ===== DOM ELEMENTS =====
+const subDiv=document.getElementById("subjects");
+const chapDiv=document.getElementById("chapters");
+const topDiv=document.getElementById("topics");
+const paraArea=document.getElementById("paragraph");
+const title=document.getElementById("titleText");
+const playBtn=document.getElementById("playMusic");
+const stopBtn=document.getElementById("stopMusic");
+const saveBtn=document.getElementById("saveText");
+const returnTopics=document.getElementById("returnTopics");
+
+let currentSubject="", currentChapter="";
+
+// ===== SOUND =====
+let audioCtx=null, bgOsc1, bgOsc2, bgGain, keyGain;
+function initAudio(){
+  if(audioCtx)return;
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  bgGain=audioCtx.createGain(); bgGain.gain.value=0.002; bgGain.connect(audioCtx.destination);
+  keyGain=audioCtx.createGain(); keyGain.gain.value=0.005; keyGain.connect(audioCtx.destination);
+}
+function playClick(){
+  initAudio();
+  const o=audioCtx.createOscillator();
+  o.type="triangle"; o.frequency.value=800;
+  o.connect(keyGain);
+  o.start(); o.stop(audioCtx.currentTime+0.1);
+}
+function playKey(){
+  initAudio();
+  const o=audioCtx.createOscillator();
+  o.type="sine"; o.frequency.value=200+Math.random()*400;
+  o.connect(keyGain);
+  o.start(); o.stop(audioCtx.currentTime+0.1);
+}
+function startMusic(){
+  initAudio();
+  bgOsc1=audioCtx.createOscillator();
+  bgOsc2=audioCtx.createOscillator();
+  bgOsc1.type="sine"; bgOsc2.type="sine";
+  bgOsc1.frequency.value=110; bgOsc2.frequency.value=220;
+  bgOsc1.connect(bgGain); bgOsc2.connect(bgGain);
+  bgOsc1.start(); bgOsc2.start();
+}
+function stopMusic(){
+  try{bgOsc1.stop();bgOsc2.stop();}catch(e){}
+}
+
+// ===== MENU FUNCTIONS =====
+function loadSubjects(){
+  subDiv.innerHTML="";
+  subjects.forEach(s=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=s;
+    d.onclick=()=>{playClick(); loadChapters(s);};
+    subDiv.appendChild(d);
+  });
+}
+function loadChapters(subject){
+  chapDiv.innerHTML="";
+  topDiv.innerHTML="";
+  title.textContent=subject;
+  currentSubject=subject;
+  Object.keys(data[subject]).forEach(ch=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=ch;
+    d.onclick=()=>{playClick(); loadTopics(subject,ch);};
+    chapDiv.appendChild(d);
+  });
+}
+function loadTopics(subject,chapter){
+  topDiv.innerHTML="";
+  title.textContent=subject+" - "+chapter;
+  currentChapter=chapter;
+  Object.keys(data[subject][chapter]).forEach(tp=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=tp;
+    d.onclick=()=>{playClick(); showParagraph(subject,chapter,tp);};
+    topDiv.appendChild(d);
+  });
+}
+function showParagraph(subject,chapter,topic){
+  title.textContent=`${subject} → ${chapter} → ${topic}`;
+  paraArea.value=data[subject][chapter][topic];
+}
+function returnToSubjects(){
+  chapDiv.innerHTML="";
+  topDiv.innerHTML="";
+  paraArea.value="";
+  title.textContent="Select Subject";
+}
+function returnToChapters(){
+  topDiv.innerHTML="";
+  paraArea.value="";
+  title.textContent=currentSubject;
+}
+returnTopics.onclick=()=>{
+  paraArea.value="";
+  title.textContent=currentSubject+" - "+currentChapter;
+};
+
+// ===== EVENTS =====
+paraArea.addEventListener("keydown",()=>{playKey();});
+playBtn.onclick=()=>{startMusic();};
+stopBtn.onclick=()=>{stopMusic();};
+saveBtn.onclick=()=>{localStorage.setItem("savedText",paraArea.value); alert("Saved!");};
+
+// ===== INIT =====
+loadSubjects();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Study Menu</title>
+<style>
+  body {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    background: radial-gradient(circle at top left, #21044a, #000);
+    color: white;
+    overflow: hidden;
+  }
+  h3 {margin: 0; padding-bottom: 6px; text-align:center;}
+  .container {
+    display: grid;
+    grid-template-columns: 220px 220px 220px 1fr;
+    height: 100vh;
+  }
+  .panel {
+    background: rgba(255,255,255,0.08);
+    border-right: 1px solid rgba(255,255,255,0.2);
+    overflow-y: auto;
+    padding: 10px;
+  }
+  .item {
+    background: rgba(255,255,255,0.15);
+    margin: 6px 0;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .item:hover {
+    background: linear-gradient(90deg,#ff7bac,#7c4dff);
+    transform: translateX(5px);
+  }
+  .returnBtn {
+    background: linear-gradient(90deg,#00ffcc,#0077ff);
+    border: none;
+    color: white;
+    font-weight: bold;
+    padding: 6px 10px;
+    width: 100%;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .returnBtn:hover {opacity: 0.8;}
+  .content {
+    padding: 20px;
+    overflow-y: auto;
+  }
+  textarea {
+    width: 100%;
+    height: 70vh;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-size: 15px;
+    padding: 12px;
+    resize: vertical;
+  }
+  .title {
+    background: linear-gradient(90deg,#7c4dff,#00d2ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    font-size: 24px;
+  }
+  .topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  button {
+    background:linear-gradient(90deg,#00d2ff,#3a7bd5);
+    border:none;
+    border-radius:8px;
+    color:white;
+    padding:6px 10px;
+    cursor:pointer;
+    font-weight:600;
+  }
+  button:hover {opacity:0.8;}
+</style>
+</head>
+<body>
+
+<!-- 🔊 Background Music -->
+<audio id="bgMusic" loop>
+  <source src="soft.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container">
+  <div class="panel" id="subjectsPanel">
+    <h3>📚 Subjects</h3>
+    <div id="subjects"></div>
+  </div>
+  <div class="panel" id="chaptersPanel">
+    <h3>📖 Chapters</h3>
+    <button class="returnBtn" onclick="returnToSubjects()">🔙 Return</button>
+    <div id="chapters"></div>
+  </div>
+  <div class="panel" id="topicsPanel">
+    <h3>🧩 Topics</h3>
+    <button class="returnBtn" onclick="returnToChapters()">🔙 Return</button>
+    <div id="topics"></div>
+  </div>
+  <div class="content" id="contentPanel">
+    <div class="topbar">
+      <div class="title" id="titleText">Select a Topic</div>
+      <div>
+        <button id="playMusic">Play Music</button>
+        <button id="stopMusic">Stop</button>
+        <button id="saveText">Save</button>
+        <button id="returnTopics">🔙 Return</button>
+      </div>
+    </div>
+    <textarea id="paragraph" placeholder="Choose Subject → Chapter → Topic, or paste your 50-line paragraph here..."></textarea>
+  </div>
+</div>
+
+<script>
+// ===== DATA CREATION =====
+const subjects = [
+  "Accounts","BST","Economics","English","Physical Education",
+  "Entrepreneurship","Computer","Mathematics","Biology","History"
+];
+const data = {};
+subjects.forEach(sub=>{
+  data[sub]={};
+  for(let c=1;c<=10;c++){
+    const ch="Chapter "+c;
+    data[sub][ch]={};
+    for(let t=1;t<=10;t++){
+      const tp="Topic "+t;
+      let para="";
+      for(let i=1;i<=50;i++){
+        para+=`${i}. ${sub} → ${ch} → ${tp}: Example line ${i}.\n`;
+      }
+      data[sub][ch][tp]=para;
+    }
+  }
+});
+
+// ===== DOM ELEMENTS =====
+const subDiv=document.getElementById("subjects");
+const chapDiv=document.getElementById("chapters");
+const topDiv=document.getElementById("topics");
+const paraArea=document.getElementById("paragraph");
+const title=document.getElementById("titleText");
+const playBtn=document.getElementById("playMusic");
+const stopBtn=document.getElementById("stopMusic");
+const saveBtn=document.getElementById("saveText");
+const returnTopics=document.getElementById("returnTopics");
+const bgMusic=document.getElementById("bgMusic");
+
+let currentSubject="", currentChapter="";
+
+// ===== SOUND =====
+function playClick(){
+  const click=new AudioContext();
+  const o=click.createOscillator();
+  const g=click.createGain();
+  o.connect(g); g.connect(click.destination);
+  o.frequency.value=400;
+  o.type="square";
+  o.start();
+  o.stop(click.currentTime+0.1);
+}
+function playKey(){
+  const key=new AudioContext();
+  const o=key.createOscillator();
+  const g=key.createGain();
+  o.connect(g); g.connect(key.destination);
+  o.frequency.value=150+Math.random()*300;
+  o.type="sine";
+  o.start();
+  o.stop(key.currentTime+0.08);
+}
+
+// ===== MENU FUNCTIONS =====
+function loadSubjects(){
+  subDiv.innerHTML="";
+  subjects.forEach(s=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=s;
+    d.onclick=()=>{playClick(); loadChapters(s);};
+    subDiv.appendChild(d);
+  });
+}
+function loadChapters(subject){
+  chapDiv.innerHTML="";
+  topDiv.innerHTML="";
+  title.textContent=subject;
+  currentSubject=subject;
+  Object.keys(data[subject]).forEach(ch=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=ch;
+    d.onclick=()=>{playClick(); loadTopics(subject,ch);};
+    chapDiv.appendChild(d);
+  });
+}
+function loadTopics(subject,chapter){
+  topDiv.innerHTML="";
+  title.textContent=subject+" - "+chapter;
+  currentChapter=chapter;
+  Object.keys(data[subject][chapter]).forEach(tp=>{
+    const d=document.createElement("div");
+    d.className="item"; d.textContent=tp;
+    d.onclick=()=>{playClick(); showParagraph(subject,chapter,tp);};
+    topDiv.appendChild(d);
+  });
+}
+function showParagraph(subject,chapter,topic){
+  title.textContent=`${subject} → ${chapter} → ${topic}`;
+  paraArea.value=data[subject][chapter][topic];
+}
+function returnToSubjects(){
+  chapDiv.innerHTML="";
+  topDiv.innerHTML="";
+  paraArea.value="";
+  title.textContent="Select Subject";
+}
+function returnToChapters(){
+  topDiv.innerHTML="";
+  paraArea.value="";
+  title.textContent=currentSubject;
+}
+returnTopics.onclick=()=>{
+  paraArea.value="";
+  title.textContent=currentSubject+" - "+currentChapter;
+};
+
+// ===== BUTTONS =====
+playBtn.onclick=()=>{ bgMusic.play(); };
+stopBtn.onclick=()=>{ bgMusic.pause(); bgMusic.currentTime=0; };
+saveBtn.onclick=()=>{ localStorage.setItem("savedText",paraArea.value); alert("Saved!"); };
+paraArea.addEventListener("keydown",()=>{playKey();});
+
+// ===== INIT =====
+loadSubjects();
 </script>
 </body>
 </html>
