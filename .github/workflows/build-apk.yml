@@ -12,10 +12,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Prepare www folder
+      - name: Setup config and www folder
         run: |
           mkdir -p www
           cp index.html www/
+          echo '{"appId":"com.taracommerce.classes","appName":"Tara Commerce Classes","webDir":"www"}' > capacitor.config.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
