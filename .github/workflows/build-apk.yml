@@ -12,6 +12,11 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Prepare www folder
+        run: |
+          mkdir -p www
+          cp index.html www/
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
