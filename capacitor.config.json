@@ -1,0 +1,6 @@
+{
+  "appId": "com.taracommerce.classes",
+  "appName": "Tara Commerce Classes",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
